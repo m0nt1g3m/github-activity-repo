@@ -1,0 +1,10 @@
+.git
+.github
+docs
+assets
+tools
+github-activity
+*.md
+LICENSE
+.gitignore
+.dockerignore

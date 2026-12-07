@@ -1,0 +1,41 @@
+name: Action smoke test
+
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate activity graph
+        id: activity
+        uses: ./
+        with:
+          output: activity.svg
+          json-output: activity.json
+          weeks: "13"
+          theme: light
+          show-branches: "true"
+      - name: Verify generated files
+        env:
+          TOTAL_COMMITS: ${{ steps.activity.outputs['total-commits'] }}
+          BRANCH_COUNT: ${{ steps.activity.outputs['branch-count'] }}
+          SVG_PATH: ${{ steps.activity.outputs['svg-path'] }}
+        run: |
+          test -s activity.svg
+          test -s activity.json
+          test -n "$TOTAL_COMMITS"
+          test -n "$BRANCH_COUNT"
+          test "$SVG_PATH" = "activity.svg"
+          grep -q "<svg" activity.svg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: activity-report
+          path: |
+            activity.svg
+            activity.json

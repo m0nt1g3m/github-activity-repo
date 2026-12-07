@@ -1,0 +1,71 @@
+name: GitHub Activity
+description: Generate a GitHub-style commit activity heatmap and per-branch commit stats for one repository.
+author: m0nt1g3m
+
+branding:
+  icon: activity
+  color: green
+
+inputs:
+  token:
+    description: GitHub token used to read repository data. The default token is sufficient for public and private repositories this workflow can access.
+    required: false
+    default: ${{ github.token }}
+  repository:
+    description: Repository in owner/name form.
+    required: false
+    default: ${{ github.repository }}
+  api-url:
+    description: GitHub API base URL (override for GitHub Enterprise Server).
+    required: false
+    default: ${{ github.api_url }}
+  output:
+    description: Path of the generated SVG file, relative to the workspace.
+    required: false
+    default: github-activity.svg
+  json-output:
+    description: Optional path for a full JSON report. Leave empty to skip.
+    required: false
+  theme:
+    description: SVG theme, light or dark.
+    required: false
+    default: light
+  lang:
+    description: SVG label language, en or ru.
+    required: false
+    default: en
+  weeks:
+    description: Activity window and heatmap width in weeks (1-53).
+    required: false
+    default: "53"
+  branches:
+    description: Optional comma-separated list of branch names to include. Empty means all branches.
+    required: false
+  show-branches:
+    description: Show the per-branch summary inside the SVG.
+    required: false
+    default: "true"
+  max-branches-shown:
+    description: Maximum number of branch rows in the SVG (1-50).
+    required: false
+    default: "10"
+  concurrency:
+    description: Number of branches fetched in parallel (1-16).
+    required: false
+    default: "4"
+
+outputs:
+  total-commits:
+    description: Number of unique commits in the selected window.
+  branch-count:
+    description: Number of branches included in the report.
+  svg-path:
+    description: Path of the generated SVG file.
+  json-path:
+    description: Path of the generated JSON report, if json-output was set.
+
+runs:
+  using: docker
+  image: Dockerfile
+  args:
+    - action
